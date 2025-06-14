@@ -1,4 +1,4 @@
-package com.dsburger.burger;
+package com.dsburger.exceptions;
 
 public class InvalidBurgerException extends RuntimeException {
     private static final String DEFAULT_MSG = "Operação inválida: regras de montagem do hambúrguer violadas";
