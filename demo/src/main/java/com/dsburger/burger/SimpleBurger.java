@@ -1,5 +1,7 @@
 package com.dsburger.burger;
 
+import com.dsburger.exceptions.InvalidBurgerException;
+
 import java.util.List;
 
 public class SimpleBurger extends Burger {

@@ -1,5 +1,8 @@
 package com.dsburger.burger;
 
+import com.dsburger.exceptions.InvalidBurgerException;
+import com.dsburger.exceptions.InvalidIngredientException;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
@@ -23,9 +26,6 @@ public abstract class Burger {
 
     layers.add(0, Ingredient.BREAD);
     layers.add(Ingredient.BREAD);
-    this.creationTime = LocalDateTime.now();
-    System.out.println("=== .................................................................................. ===");
-    System.out.println("LAYERS: " + layers);
 
     if (!isBurgerOK()) {
       throw new InvalidBurgerException();
@@ -63,16 +63,23 @@ public abstract class Burger {
 
   // Métodos comuns
   public void add(Ingredient item) {
-    if (canAddIngredient(item)) {
-      int middleIndex = layers.size() / 2;
-      layers.add(middleIndex - 1, item);
-      layers.add(middleIndex + 1, item);
-    }
+    if (!canAddIngredient(item)) throw new InvalidIngredientException();
+
+    int middleIndex = layers.size() / 2;
+    layers.add(middleIndex, item);
+    layers.add(middleIndex + 2, item);
   }
 
   public List<Ingredient> getItems() {
     return new ArrayList<>(layers);
   }
 
+  public List<Ingredient> getLayers() {
+    return this.layers;
+  }
+
+  public int getCalories() {
+    return 100;
+  }
   // Outros métodos (remove, replace, etc.) serão implementados aqui.
 }
