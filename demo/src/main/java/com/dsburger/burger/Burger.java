@@ -64,7 +64,8 @@ public abstract class Burger {
 
   // Métodos comuns
   public void add(Ingredient item) {
-    if (!canAddIngredient(item)) throw new InvalidIngredientException();
+    if (!canAddIngredient(item))
+      throw new InvalidIngredientException();
 
     int middleIndex = layers.size() / 2;
     layers.add(middleIndex, item);
@@ -73,6 +74,16 @@ public abstract class Burger {
 
   public List<Ingredient> getItems() {
     return new ArrayList<>(layers);
+  }
+
+  public List<Ingredient> getDistinctItems() {
+    List<Ingredient> distinctItems = new ArrayList<>();
+    for (Ingredient item : layers) {
+      if (!distinctItems.contains(item)) {
+        distinctItems.add(item);
+      }
+    }
+    return distinctItems;
   }
 
   public List<Ingredient> getLayers() {
@@ -84,7 +95,7 @@ public abstract class Burger {
   }
 
   public void replace(Ingredient oldItem, Ingredient newItem)
-          throws InvalidIngredientException, InvalidBurgerException {
+      throws InvalidIngredientException, InvalidBurgerException {
 
     if (oldItem == null || newItem == null) {
       throw new InvalidIngredientException("Ingredientes não podem ser nulos");
@@ -107,8 +118,7 @@ public abstract class Burger {
       // Reverte a operação se for inválida
       Collections.replaceAll(layers, newItem, oldItem);
       throw new InvalidBurgerException(
-              "Substituição viola as regras do hambúrguer"
-      );
+          "Substituição viola as regras do hambúrguer");
     }
   }
 
