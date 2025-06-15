@@ -2,6 +2,7 @@ package com.dsburger.gui;
 
 import com.dsburger.burger.BurgerType;
 import javafx.animation.FadeTransition;
+import javafx.animation.ScaleTransition;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -20,6 +21,7 @@ public class BurgerConstructionTab extends Tab {
     private VBox burgerVisualization;
     private Label caloriesLabel, layersLabel, statusLabel;
     private ComboBox<Ingredient> oldIngredientCombo;
+    private Spinner<Integer> indexSpinner;
 
     public BurgerConstructionTab() {
         setText("Construir Hambúrguer");
@@ -121,9 +123,6 @@ public class BurgerConstructionTab extends Tab {
         ComboBox<Ingredient> newIngredientCombo = new ComboBox<>();
         newIngredientCombo.setPromptText("Novo ingrediente");
 
-        // Atualiza a lista de ingredientes atuais quando o hambúrguer muda
-        updateIngredientCombo();
-
         newIngredientCombo.getItems().addAll(Ingredient.values());
 
         replaceBtn.setOnAction(e -> {
@@ -157,11 +156,35 @@ public class BurgerConstructionTab extends Tab {
             }
         });
 
+        Label indexLabel = new Label("Índice da camada:");
+        this.indexSpinner = new Spinner<>(1, 10, 1);
+        Button removeIndexBtn = new Button("Remover por Índice");
+        removeIndexBtn.setStyle("-fx-background-color: #FF4500; -fx-text-fill: white;");
+
+        removeIndexBtn.setOnAction(e -> {
+            try {
+                if (currentBurger != null) {
+                    int index = indexSpinner.getValue();
+                    currentBurger.remove(index);
+                    playRemovalAnimation(index);
+                    updateUI();
+                    showSuccess("Camada " + index + " removida!");
+                } else {
+                    showAlert("Crie um hambúrguer primeiro!");
+                }
+            } catch (InvalidBurgerException | IndexOutOfBoundsException ex) {
+                showAlert(ex.getMessage());
+            }
+        });
+
+        // Adiciona ao layout
+
         panel.addRow(0, createBtn, addBtn, ingredientCombo);
         panel.addRow(1, addMultipleBtn);
         panel.addRow(2, replaceBtn, oldIngredientCombo, newIngredientCombo);
         panel.addRow(3, removeTopBtn);
-        
+        panel.addRow(4, indexLabel, indexSpinner, removeIndexBtn);
+
         return panel;
     }
 
@@ -176,6 +199,12 @@ public class BurgerConstructionTab extends Tab {
         if (currentBurger != null) {
             oldIngredientCombo.getItems().addAll(currentBurger.getDistinctItems());
         }
+
+        indexSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(
+                1,
+                currentBurger != null ? currentBurger.getLayers().size() : 1,
+                1
+        ));
     }
 
     private void openMultiIngredientDialog() {
@@ -259,6 +288,20 @@ public class BurgerConstructionTab extends Tab {
             ft.setToValue(0.0);
             ft.setOnFinished(event -> burgerVisualization.getChildren().remove(topLayer));
             ft.play();
+        }
+    }
+
+    private void playRemovalAnimation(int index) {
+        if (!burgerVisualization.getChildren().isEmpty() &&
+                index <= burgerVisualization.getChildren().size()) {
+
+            Node layerToRemove = burgerVisualization.getChildren().get(index - 1);
+
+            ScaleTransition st = new ScaleTransition(Duration.millis(200), layerToRemove);
+            st.setToX(0);
+            st.setToY(0);
+            st.setOnFinished(event -> burgerVisualization.getChildren().remove(layerToRemove));
+            st.play();
         }
     }
 
