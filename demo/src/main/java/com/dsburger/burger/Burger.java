@@ -168,5 +168,40 @@ public abstract class Burger {
       );
     }
   }
+
+  public int removeAll(Ingredient ingredient) throws InvalidBurgerException {
+    if (!layers.contains(ingredient)) {
+      return 0;
+    }
+
+    if (ingredient == Ingredient.BREAD) {
+      throw new InvalidBurgerException(
+              "Não é possível remover todas as camadas de pão - hambúrguer ficaria inválido"
+      );
+    }
+
+    List<Integer> indexesToRemove = new ArrayList<>();
+    for (int i = 0; i < layers.size(); i++) {
+      if (layers.get(i) == ingredient) {
+        indexesToRemove.add(i);
+      }
+    }
+
+    // Remove em ordem reversa para evitar problemas de índice
+    Collections.reverse(indexesToRemove);
+    int count = 0;
+    for (int index : indexesToRemove) {
+      layers.remove(index);
+      count++;
+    }
+
+    if (!isBurgerOK()) {
+      throw new InvalidBurgerException(
+              "Remoção violaria as regras do hambúrguer"
+      );
+    }
+
+    return count;
+  }
   // Outros métodos (remove, etc.) serão implementados aqui.
 }
