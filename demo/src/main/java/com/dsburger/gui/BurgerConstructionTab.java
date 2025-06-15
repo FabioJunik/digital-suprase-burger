@@ -8,6 +8,10 @@ import javafx.geometry.*;
 import com.dsburger.burger.*;
 import com.dsburger.exceptions.*;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 public class BurgerConstructionTab extends Tab {
     private Burger currentBurger;
     private VBox burgerVisualization;
@@ -104,9 +108,60 @@ public class BurgerConstructionTab extends Tab {
             }
         });
 
+        Button addMultipleBtn = new Button("Adicionar Múltiplos");
+        addMultipleBtn.setOnAction(e -> openMultiIngredientDialog());
+
+        // Adiciona ao layout
         // Layout
         panel.addRow(0, createBtn, addBtn, ingredientCombo);
+        panel.addRow(1, addMultipleBtn);
         return panel;
+    }
+
+    private void openMultiIngredientDialog() {
+        if (currentBurger == null) {
+            showAlert("Crie um hambúrguer primeiro!");
+            return;
+        }
+
+        // Cria diálogo de seleção múltipla
+        Dialog<List<Ingredient>> dialog = new Dialog<>();
+        dialog.setTitle("Adicionar Múltiplos Ingredientes");
+
+        // Configuração do diálogo
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        ListView<Ingredient> ingredientList = new ListView<>();
+        ingredientList.getItems().addAll(Ingredient.values());
+        ingredientList.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+
+        dialog.getDialogPane().setContent(new VBox(10,
+                new Label("Selecione os ingredientes (ordem = topo → base):"),
+                ingredientList
+        ));
+
+        // Conversão do resultado
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType == ButtonType.OK) {
+                return new ArrayList<>(
+                        ingredientList.getSelectionModel().getSelectedItems()
+                );
+            }
+            return null;
+        });
+
+        // Processamento
+        Optional<List<Ingredient>> result = dialog.showAndWait();
+        result.ifPresent(ingredients -> {
+            try {
+                ingredients.forEach(ingredient -> {
+                    currentBurger.add(ingredient);
+                });
+                updateUI();
+            } catch (InvalidBurgerException | InvalidIngredientException ex) {
+                showAlert(ex.getMessage());
+            }
+        });
     }
 
     private void updateBurgerVisualization(Burger burger) {
