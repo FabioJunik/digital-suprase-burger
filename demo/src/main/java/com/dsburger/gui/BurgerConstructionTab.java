@@ -1,12 +1,15 @@
 package com.dsburger.gui;
 
 import com.dsburger.burger.BurgerType;
+import javafx.animation.FadeTransition;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.image.*;
 import javafx.geometry.*;
 import com.dsburger.burger.*;
 import com.dsburger.exceptions.*;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,7 +98,6 @@ public class BurgerConstructionTab extends Tab {
             }
         });
 
-
         addBtn.setOnAction(e -> {
             try {
 
@@ -137,9 +139,29 @@ public class BurgerConstructionTab extends Tab {
             }
         });
 
+        Button removeTopBtn = new Button("Remover do Topo");
+        removeTopBtn.setStyle("-fx-background-color: #FF6347; -fx-text-fill: white;");
+
+        removeTopBtn.setOnAction(e -> {
+            try {
+                if (currentBurger != null) {
+                    currentBurger.remove();
+                    playRemovalAnimation();
+                    updateUI();
+                    showSuccess("Camada do topo removida!");
+                } else {
+                    showAlert("Crie um hambúrguer primeiro!");
+                }
+            } catch (InvalidBurgerException ex) {
+                showAlert(ex.getMessage());
+            }
+        });
+
         panel.addRow(0, createBtn, addBtn, ingredientCombo);
         panel.addRow(1, addMultipleBtn);
         panel.addRow(2, replaceBtn, oldIngredientCombo, newIngredientCombo);
+        panel.addRow(3, removeTopBtn);
+        
         return panel;
     }
 
@@ -224,6 +246,20 @@ public class BurgerConstructionTab extends Tab {
     private String getIngredientImagePath(Ingredient ingredient) {
         System.out.println("ingredients/" + ingredient.name().toLowerCase() + ".png");
         return "ingredients/" + ingredient.name().toLowerCase() + ".png";
+    }
+
+    private void playRemovalAnimation() {
+        if (burgerVisualization.getChildren().size() > 0) {
+            Node topLayer = burgerVisualization.getChildren().get(
+                    burgerVisualization.getChildren().size() - 1
+            );
+
+            FadeTransition ft = new FadeTransition(Duration.millis(300), topLayer);
+            ft.setFromValue(1.0);
+            ft.setToValue(0.0);
+            ft.setOnFinished(event -> burgerVisualization.getChildren().remove(topLayer));
+            ft.play();
+        }
     }
 
     private void updateUI() {

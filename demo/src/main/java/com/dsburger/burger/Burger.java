@@ -94,8 +94,7 @@ public abstract class Burger {
     return 100;
   }
 
-  public void replace(Ingredient oldItem, Ingredient newItem)
-      throws InvalidIngredientException, InvalidBurgerException {
+  public void replace(Ingredient oldItem, Ingredient newItem) throws InvalidIngredientException, InvalidBurgerException {
 
     if (oldItem == null || newItem == null) {
       throw new InvalidIngredientException("Ingredientes não podem ser nulos");
@@ -122,5 +121,17 @@ public abstract class Burger {
     }
   }
 
+  public void remove() throws InvalidBurgerException {
+    if (layers.size() <= 3) {
+      throw new InvalidBurgerException("Não é possível remover mais camadas - hambúrguer deve ter pelo menos 2 ingredientes");
+    }
+
+    int middleIndex = layers.size() / 2;
+    layers.remove(middleIndex);
+
+    if (!isBurgerOK()) {
+      throw new InvalidBurgerException("Remoção viola as regras do hambúrguer");
+    }
+  }
   // Outros métodos (remove, etc.) serão implementados aqui.
 }
