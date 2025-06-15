@@ -16,6 +16,7 @@ public class BurgerConstructionTab extends Tab {
     private Burger currentBurger;
     private VBox burgerVisualization;
     private Label caloriesLabel, layersLabel, statusLabel;
+    private ComboBox<Ingredient> oldIngredientCombo;
 
     public BurgerConstructionTab() {
         setText("Construir Hambúrguer");
@@ -35,8 +36,10 @@ public class BurgerConstructionTab extends Tab {
         GridPane infoPanel = createInfoPanel();
 
         // 4. Painel de Operações
-        GridPane operationPanel = createOperationPanel(typeCombo);
+        oldIngredientCombo = new ComboBox<>();
+        oldIngredientCombo.setPromptText("Ingrediente atual");
 
+        GridPane operationPanel = createOperationPanel(typeCombo);
         // Layout
         VBox topPanel = new VBox(10, typeCombo, infoPanel);
         root.setTop(topPanel);
@@ -85,7 +88,7 @@ public class BurgerConstructionTab extends Tab {
         // Ações
         createBtn.setOnAction(e -> {
             try {
-                currentBurger = typeCombo.getValue().createBurger();
+                setCurrentBurger(typeCombo.getValue().createBurger());
                 updateUI();
             } catch (NullPointerException ex) {
                 showAlert("Selecione um tipo de hambúrguer!");
@@ -102,6 +105,7 @@ public class BurgerConstructionTab extends Tab {
                 }
 
                 currentBurger.add(ingredientCombo.getValue());
+                updateIngredientCombo();
                 updateUI();
             } catch (InvalidBurgerException | InvalidIngredientException ex) {
                 showAlert(ex.getMessage());
@@ -111,11 +115,45 @@ public class BurgerConstructionTab extends Tab {
         Button addMultipleBtn = new Button("Adicionar Múltiplos");
         addMultipleBtn.setOnAction(e -> openMultiIngredientDialog());
 
-        // Adiciona ao layout
-        // Layout
+        Button replaceBtn = new Button("Substituir Ingrediente");
+        ComboBox<Ingredient> newIngredientCombo = new ComboBox<>();
+        newIngredientCombo.setPromptText("Novo ingrediente");
+
+        // Atualiza a lista de ingredientes atuais quando o hambúrguer muda
+        updateIngredientCombo();
+
+        newIngredientCombo.getItems().addAll(Ingredient.values());
+
+        replaceBtn.setOnAction(e -> {
+            try {
+                currentBurger.replace(
+                        oldIngredientCombo.getValue(),
+                        newIngredientCombo.getValue()
+                );
+                updateUI();
+                showSuccess("Ingrediente substituído com sucesso!");
+            } catch (InvalidIngredientException | InvalidBurgerException ex) {
+                showAlert(ex.getMessage());
+            }
+        });
+
         panel.addRow(0, createBtn, addBtn, ingredientCombo);
         panel.addRow(1, addMultipleBtn);
+        panel.addRow(2, replaceBtn, oldIngredientCombo, newIngredientCombo);
         return panel;
+    }
+
+    private void setCurrentBurger(Burger newBurger) {
+        this.currentBurger = newBurger;
+        updateIngredientCombo();
+        updateUI();
+    }
+
+    private void updateIngredientCombo() {
+        oldIngredientCombo.getItems().clear();
+        if (currentBurger != null) {
+            oldIngredientCombo.getItems().addAll(currentBurger.getDistinctItems());
+        }
     }
 
     private void openMultiIngredientDialog() {
@@ -162,6 +200,8 @@ public class BurgerConstructionTab extends Tab {
                 showAlert(ex.getMessage());
             }
         });
+
+        updateIngredientCombo();
     }
 
     private void updateBurgerVisualization(Burger burger) {
@@ -195,6 +235,12 @@ public class BurgerConstructionTab extends Tab {
 
     private void showAlert(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setContentText(message);
+        alert.show();
+    }
+
+    private void showSuccess(String message) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setContentText(message);
         alert.show();
     }
