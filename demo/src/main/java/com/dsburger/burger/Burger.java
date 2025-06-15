@@ -4,6 +4,7 @@ import com.dsburger.exceptions.InvalidBurgerException;
 import com.dsburger.exceptions.InvalidIngredientException;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -81,5 +82,35 @@ public abstract class Burger {
   public int getCalories() {
     return 100;
   }
-  // Outros métodos (remove, replace, etc.) serão implementados aqui.
+
+  public void replace(Ingredient oldItem, Ingredient newItem)
+          throws InvalidIngredientException, InvalidBurgerException {
+
+    if (oldItem == null || newItem == null) {
+      throw new InvalidIngredientException("Ingredientes não podem ser nulos");
+    }
+
+    if (!layers.contains(oldItem)) {
+      throw new InvalidIngredientException("Ingrediente " + oldItem + " não encontrado no hambúrguer");
+    }
+
+    // Validação específica para hambúrgueres vegetarianos
+    if (this instanceof VeggieBurger && !newItem.isVegetarian()) {
+      throw new InvalidIngredientException(newItem + " não é permitido em hambúrgueres vegetarianos");
+    }
+
+    // Substitui todas as ocorrências
+    Collections.replaceAll(layers, oldItem, newItem);
+
+    // Verifica se a operação deixou o hambúrguer válido
+    if (!isBurgerOK()) {
+      // Reverte a operação se for inválida
+      Collections.replaceAll(layers, newItem, oldItem);
+      throw new InvalidBurgerException(
+              "Substituição viola as regras do hambúrguer"
+      );
+    }
+  }
+
+  // Outros métodos (remove, etc.) serão implementados aqui.
 }
