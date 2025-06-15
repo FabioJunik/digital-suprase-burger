@@ -133,5 +133,40 @@ public abstract class Burger {
       throw new InvalidBurgerException("Remoção viola as regras do hambúrguer");
     }
   }
+
+  public void remove(int index) throws InvalidBurgerException, IndexOutOfBoundsException {
+    if (index < 1 || index > layers.size()) {
+      throw new IndexOutOfBoundsException(
+              "Índice inválido. Deve estar entre 1 e " + layers.size()
+      );
+    }
+
+    if (layers.size() <= 2) {
+      throw new InvalidBurgerException(
+              "Não é possível remover mais camadas - hambúrguer deve ter pelo menos 2 ingredientes"
+      );
+    }
+
+    // Ajuste para índice base 0
+    int adjustedIndex = index - 1;
+    Ingredient removed = layers.remove(adjustedIndex);
+
+    // Remove também o espelho, exceto se for o elemento do meio
+    if (adjustedIndex != layers.size() / 2) {
+      int mirrorIndex = layers.size() - adjustedIndex;
+      if (mirrorIndex >= 0 && mirrorIndex < layers.size() &&
+              layers.get(mirrorIndex) == removed) {
+        layers.remove(mirrorIndex);
+      }
+    }
+
+    if (!isBurgerOK()) {
+      // Reverte a operação se deixar o hambúrguer inválido
+      layers.add(adjustedIndex, removed);
+      throw new InvalidBurgerException(
+              "Remoção violaria as regras do hambúrguer"
+      );
+    }
+  }
   // Outros métodos (remove, etc.) serão implementados aqui.
 }
