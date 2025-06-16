@@ -1,0 +1,28 @@
+/* Estilo base */
+.root {
+    -fx-font-family: 'Segoe UI';
+    -fx-base: #FFA07A; /* Cor laranja claro */
+}
+
+/* Visualização do hambúrguer */
+.burger-layer {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 5, 0, 0, 1);
+}
+
+/* Botões */
+.button {
+    -fx-background-color: #FF8C00;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button:hover {
+    -fx-background-color: #FF7043;
+}
+
+/* Painéis de informação */
+.info-panel {
+    -fx-border-color: #FF8C00;
+    -fx-border-width: 2;
+    -fx-padding: 10;
+}

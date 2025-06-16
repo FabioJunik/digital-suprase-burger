@@ -18,4 +18,9 @@ public class Juice extends Beverage {
   public String toString() {
     return "Sumo de " + flavor + " natural.";
   }
+
+  @Override
+  public  String getFlavor() {
+    return flavor;
+  }
 }

@@ -1,0 +1,106 @@
+package com.dsburger.gui;
+
+import com.dsburger.reversation.Board;
+import com.dsburger.reversation.Reservation;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
+
+public class ReservationTab extends Tab {
+    private final Board board;
+    private GridPane gridVisualization;
+
+    public ReservationTab() {
+        super("Reservas");
+        this.board = new Board(15, 10); // Tamanho médio
+        this.gridVisualization = createBoardVisualization();
+
+        VBox controlPanel = createControlPanel();
+        BorderPane root = new BorderPane();
+        root.setCenter(gridVisualization);
+        root.setRight(controlPanel);
+
+        setContent(root);
+    }
+
+    private GridPane createBoardVisualization() {
+        GridPane grid = new GridPane();
+        grid.setGridLinesVisible(true);
+
+        for (int row = 0; row < board.getLength(); row++) {
+            for (int col = 0; col < board.getWidth(); col++) {
+                StackPane cell = new StackPane();
+                cell.setPrefSize(30, 30);
+
+                Rectangle bg = new Rectangle(30, 30);
+                bg.setFill(board.isTableOccupied(row, col) ? Color.RED : Color.LIGHTGREEN);
+
+                // Adiciona rótulo se for mesa reservada
+                if (board.isTableOccupied(row, col)) {
+                    Label label = new Label(board.getReservationCode(row, col));
+                    label.setTextFill(Color.WHITE);
+                    cell.getChildren().addAll(bg, label);
+                } else {
+                    cell.getChildren().add(bg);
+                }
+
+                grid.add(cell, col, row);
+            }
+        }
+        return grid;
+    }
+
+    private VBox createControlPanel() {
+        VBox panel = new VBox(10);
+        panel.setPadding(new Insets(10));
+
+        // Controles básicos
+        TextField clientNameField = new TextField();
+        clientNameField.setPromptText("Nome do cliente");
+
+        Spinner<Integer> peopleSpinner = new Spinner<>(1, 20, 2);
+
+        Button addButton = new Button("Adicionar Reserva");
+        addButton.setOnAction(e -> {
+            try {
+                Reservation res = board.addReservation(peopleSpinner.getValue());
+                if (res == null) {
+                    showAlert("Não há espaço disponível para esta reserva");
+                    return;
+                }
+
+                updateVisualization();
+                showSuccess("Reserva " + res.getCode() + " adicionada!");
+
+            } catch (Exception ex) {
+                showAlert("Erro: " + ex.getMessage());
+            }
+        });
+
+        panel.getChildren().addAll(
+                new Label("Nome do Cliente:"), clientNameField,
+                new Label("Número de Pessoas:"), peopleSpinner,
+                addButton
+        );
+        return panel;
+    }
+
+    private void updateVisualization() {
+        VBox controlPanel = createControlPanel();
+        BorderPane root = new BorderPane();
+        root.setCenter(createBoardVisualization());
+        root.setRight(controlPanel);
+        setContent(root);
+    }
+
+    private void showAlert(String message) {
+        new Alert(Alert.AlertType.ERROR, message).show();
+    }
+
+    private void showSuccess(String message) {
+        new Alert(Alert.AlertType.INFORMATION, message).show();
+    }
+}

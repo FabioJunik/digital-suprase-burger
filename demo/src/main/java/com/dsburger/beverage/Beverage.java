@@ -17,5 +17,9 @@ public abstract class Beverage {
     return volume;
   }
 
+  public String getFlavor() {
+    return "";
+  }
+
   public abstract String toString();
 }

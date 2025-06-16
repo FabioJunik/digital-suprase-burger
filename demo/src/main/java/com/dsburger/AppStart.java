@@ -1,7 +1,8 @@
 package com.dsburger;
 
+import com.dsburger.gui.BeverageManagementTab;
 import com.dsburger.gui.BurgerConstructionTab;
-import com.dsburger.gui.MainPane;
+
 import com.dsburger.gui.ReservationTab;
 import javafx.application.Application;
 
@@ -16,7 +17,9 @@ public class AppStart extends Application {
 
         // Abas do sistema
         tabPane.getTabs().addAll(
-            new BurgerConstructionTab()
+            new BurgerConstructionTab(),
+            new BeverageManagementTab(10),
+            new ReservationTab()
         );
 
         Scene scene = new Scene(tabPane, 900, 600);

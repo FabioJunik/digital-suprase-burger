@@ -10,8 +10,17 @@ public class Soda extends Beverage {
     this.isDiet = isDiet;
   }
 
+  public boolean isDiet() {
+    return isDiet;
+  }
+
   @Override
   public String toString() {
     return "Refrigerante de " + flavor + (isDiet ? " sem açúcar." : ".");
+  }
+
+  @Override
+  public  String getFlavor() {
+    return flavor;
   }
 }
