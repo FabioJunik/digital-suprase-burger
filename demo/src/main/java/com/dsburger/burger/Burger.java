@@ -12,7 +12,6 @@ public abstract class Burger {
   protected List<Ingredient> layers;
   protected LocalDateTime creationTime;
 
-  // Construtor padrão: pão + carne
   public Burger() {
     this.layers = new ArrayList<>();
     this.layers.add(Ingredient.BREAD);
@@ -21,7 +20,6 @@ public abstract class Burger {
     this.creationTime = LocalDateTime.now();
   }
 
-  // Construtor com ingredientes personalizados
   public Burger(List<Ingredient> ingredients) {
     this.layers = new ArrayList<>(ingredients);
 
@@ -38,19 +36,16 @@ public abstract class Burger {
   }
 
   public boolean isBurgerOK() {
-    // Verifica se o número de camadas é ímpar e maior que 2
     if (layers.size() < 3 || layers.size() % 2 == 0) {
       return false;
     }
 
-    // Verifica se as camadas estão em espelho
     for (int i = 0; i < layers.size() / 2; i++) {
       if (!layers.get(i).equals(layers.get(layers.size() - 1 - i))) {
         return false;
       }
     }
 
-    // Verifica se não há duplicados seguidos
     for (int i = 1; i < layers.size(); i++) {
       if (layers.get(i).equals(layers.get(i - 1))) {
         return false;
@@ -62,7 +57,6 @@ public abstract class Burger {
 
   public abstract boolean canAddIngredient(Ingredient ingredient);
 
-  // Métodos comuns
   public void add(Ingredient item) {
     if (!canAddIngredient(item))
       throw new InvalidIngredientException();
@@ -91,7 +85,7 @@ public abstract class Burger {
   }
 
   public int getCalories() {
-    return 100;
+    return layers.size() * 100;
   }
 
   public void replace(Ingredient oldItem, Ingredient newItem) throws InvalidIngredientException, InvalidBurgerException {
@@ -136,36 +130,26 @@ public abstract class Burger {
 
   public void remove(int index) throws InvalidBurgerException, IndexOutOfBoundsException {
     if (index < 1 || index > layers.size()) {
-      throw new IndexOutOfBoundsException(
-              "Índice inválido. Deve estar entre 1 e " + layers.size()
-      );
+      throw new IndexOutOfBoundsException("Índice inválido. Deve estar entre 1 e " + layers.size());
     }
 
     if (layers.size() <= 2) {
-      throw new InvalidBurgerException(
-              "Não é possível remover mais camadas - hambúrguer deve ter pelo menos 2 ingredientes"
-      );
+      throw new InvalidBurgerException("Não é possível remover mais camadas - hambúrguer deve ter pelo menos 2 ingredientes");
     }
 
-    // Ajuste para índice base 0
     int adjustedIndex = index - 1;
     Ingredient removed = layers.remove(adjustedIndex);
 
-    // Remove também o espelho, exceto se for o elemento do meio
     if (adjustedIndex != layers.size() / 2) {
-      int mirrorIndex = layers.size() - adjustedIndex;
-      if (mirrorIndex >= 0 && mirrorIndex < layers.size() &&
-              layers.get(mirrorIndex) == removed) {
-        layers.remove(mirrorIndex);
-      }
+      int mirrorIndex = layers.size() - 1 - adjustedIndex;
+        if (mirrorIndex >= 0 && mirrorIndex < layers.size() && layers.get(mirrorIndex) == removed) {
+          layers.remove(mirrorIndex);
+        }
     }
 
     if (!isBurgerOK()) {
-      // Reverte a operação se deixar o hambúrguer inválido
       layers.add(adjustedIndex, removed);
-      throw new InvalidBurgerException(
-              "Remoção violaria as regras do hambúrguer"
-      );
+      throw new InvalidBurgerException("Remoção violaria as regras do hambúrguer");
     }
   }
 
@@ -203,5 +187,4 @@ public abstract class Burger {
 
     return count;
   }
-  // Outros métodos (remove, etc.) serão implementados aqui.
 }

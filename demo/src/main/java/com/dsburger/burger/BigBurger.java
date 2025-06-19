@@ -3,7 +3,7 @@ package com.dsburger.burger;
 import java.util.List;
 
 public class BigBurger extends Burger {
-  public BigBurger(List<Ingredient> ingredients) {
+  public  BigBurger(List<Ingredient> ingredients) {
     super(ingredients);
   }
 

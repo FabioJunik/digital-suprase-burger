@@ -26,7 +26,7 @@ public class BoardTest {
   @Test
   public void testAddReservationSuccess() {
     Board board = new Board(10, 10);
-    Reservation reservation = board.addReservationHorizontal(4);
+    Reservation reservation = board.addReservation(4);
     assertNotNull(reservation);
     assertEquals("R01", reservation.getCode());
     assertEquals(4, reservation.getPeople());
@@ -38,9 +38,9 @@ public class BoardTest {
   @Test
   public void testAddMultipleReservations() {
     Board board = new Board(10, 10);
-    board.addReservationHorizontal(4);
-    board.addReservationHorizontal(2);
-    board.addReservationHorizontal(1);
+    board.addReservation(4);
+    board.addReservation(2);
+    board.addReservation(1);
 
     List<Reservation> reservations = board.getReservations();
     assertEquals(3, reservations.size());
@@ -51,7 +51,7 @@ public class BoardTest {
   @Test
   public void testCancelReservation() {
     Board board = new Board(10, 10);
-    Reservation r = board.addReservationHorizontal(2); // R01
+    Reservation r = board.addReservation(2); // R01
     assertNotNull(r);
     board.cancelReservation(r.getCode());
 
@@ -62,8 +62,8 @@ public class BoardTest {
   @Test
   public void testAddReservationWhenFull() {
     Board board = new Board(10, 10);
-    board.addReservationHorizontal(2);
-    Reservation second = board.addReservationHorizontal(21);
+    board.addReservation(2);
+    Reservation second = board.addReservation(21);
     assertNull(second);
   }
 }

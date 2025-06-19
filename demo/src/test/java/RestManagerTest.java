@@ -55,7 +55,7 @@ public class RestManagerTest {
     Board board = manager.getBoard();
     assertNotNull(board);
 
-    var res = board.addReservationHorizontal(4);
+    var res = board.addReservation(4);
     assertNotNull(res);
   }
 }

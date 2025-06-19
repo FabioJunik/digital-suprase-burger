@@ -1,3 +1,4 @@
+import com.dsburger.burger.*;
 import com.dsburger.exceptions.InvalidBurgerException;
 import org.junit.jupiter.api.Test;
 
@@ -8,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 
-public class SimpleBurgerTest {
+public class BurgerTest {
 
   @Test
   void testSimpleBurgerStructure() {
@@ -39,5 +40,15 @@ public class SimpleBurgerTest {
     assertThrows(InvalidBurgerException.class, () -> {
       burger.add(Ingredient.CHEESE);
     });
+  }
+
+  @Test
+  void testRemoveItem() {
+    Burger burger = new BigBurger(List.of(Ingredient.MEAT));
+
+    burger.add(Ingredient.TOMATO);
+
+    burger.remove(2);
+    assertTrue(burger.isBurgerOK());
   }
 }
