@@ -1,7 +1,7 @@
 package com.dsburger.beverage;
 
 public class Soda extends Beverage {
-  private String flavor; // "Laranja" ou "Limão"
+  private String flavor;
   private boolean isDiet;
 
   public Soda(String flavor, boolean isDiet) {
