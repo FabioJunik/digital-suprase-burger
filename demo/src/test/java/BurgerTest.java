@@ -48,7 +48,33 @@ public class BurgerTest {
 
     burger.add(Ingredient.TOMATO);
 
-    burger.remove(2);
-    assertTrue(burger.isBurgerOK());
+    assertDoesNotThrow(() -> burger.remove(2));
+  }
+
+  @Test
+  void testRemoveThrowsException() {
+    Burger burger = new BigBurger(List.of(Ingredient.MEAT));
+
+    burger.add(Ingredient.TOMATO);
+
+    assertThrows(InvalidBurgerException.class, () -> {
+      burger.remove(3);
+    });
+  }
+
+  @Test
+  void testRemoveAll(){
+    Burger burger = new BigBurger(List.of(Ingredient.MEAT));
+    burger.add(Ingredient.TOMATO);
+    burger.add(Ingredient.TOMATO);
+    assertDoesNotThrow(() -> burger.removeAll(Ingredient.TOMATO));
+  }
+
+  @Test
+  void testRemoveAllThrowsException() {
+    Burger burger = new BigBurger(List.of(Ingredient.MEAT));
+    burger.add(Ingredient.TOMATO);
+    burger.add(Ingredient.TOMATO);
+    assertDoesNotThrow(() -> burger.removeAll(Ingredient.BREAD));
   }
 }

@@ -167,7 +167,6 @@ public abstract class Burger {
       }
     }
 
-    // Remove em ordem reversa para evitar problemas de índice
     Collections.reverse(indexesToRemove);
     int count = 0;
     for (int index : indexesToRemove) {
