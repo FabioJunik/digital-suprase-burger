@@ -154,14 +154,10 @@ public abstract class Burger {
   }
 
   public int removeAll(Ingredient ingredient) throws InvalidBurgerException {
-    if (!layers.contains(ingredient)) {
-      return 0;
-    }
+    if (!layers.contains(ingredient)) { return 0; }
 
     if (ingredient == Ingredient.BREAD) {
-      throw new InvalidBurgerException(
-              "Não é possível remover todas as camadas de pão - hambúrguer ficaria inválido"
-      );
+      throw new InvalidBurgerException("Não é possível remover todas as camadas de pão - hambúrguer ficaria inválido");
     }
 
     List<Integer> indexesToRemove = new ArrayList<>();

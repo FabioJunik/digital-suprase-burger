@@ -30,26 +30,22 @@ public class BurgerConstructionTab extends Tab {
         setText("Construir Hambúrguer");
         BorderPane root = new BorderPane();
 
-        // 1. Seletor de Tipo
         ComboBox<BurgerType> typeCombo = new ComboBox<>();
         typeCombo.getItems().addAll(BurgerType.values());
         typeCombo.setPromptText("Selecione o tipo");
 
-        // 2. Visualização do Hambúrguer
         burgerVisualization = new VBox(5);
         burgerVisualization.setAlignment(Pos.CENTER);
         updateBurgerVisualization(null);
 
-        // 3. Painel de Informações
         GridPane infoPanel = createInfoPanel();
 
-        // 4. Painel de Operações
         oldIngredientCombo = new ComboBox<>();
         oldIngredientCombo.setPromptText("Ingrediente atual");
         removeAllCombo = new ComboBox<>();
 
         GridPane operationPanel = createOperationPanel(typeCombo);
-        // Layout
+
         VBox topPanel = new VBox(10, typeCombo, infoPanel);
         root.setTop(topPanel);
         root.setCenter(burgerVisualization);
@@ -79,11 +75,9 @@ public class BurgerConstructionTab extends Tab {
         panel.setHgap(10);
         panel.setVgap(10);
 
-        // Operações Básicas
         Button createBtn = new Button("Criar Novo");
         Button addBtn = new Button("Adicionar Ingrediente");
 
-        // Dropdown para ingredientes
         ComboBox<Ingredient> ingredientCombo = new ComboBox<>();
         ingredientCombo.getItems().addAll(Ingredient.values());
 
@@ -94,26 +88,22 @@ public class BurgerConstructionTab extends Tab {
              }
         });
 
-        // Ações
         createBtn.setOnAction(e -> {
             try {
-                System.out.println(typeCombo.getValue().createBurger());
                 setCurrentBurger(typeCombo.getValue().createBurger());
                 updateUI();
             } catch (NullPointerException ex) {
-                System.out.println("Entrou AQUI !!!");
                 showAlert("Selecione um tipo de hambúrguer!");
             }
         });
 
         addBtn.setOnAction(e -> {
+            if (currentBurger == null) {
+                showAlert("Selecione um tipo de hambúrguer!");
+                return;
+            }
+
             try {
-
-                if (currentBurger == null) {
-                    showAlert("Selecione um tipo de hambúrguer!");
-                    return;
-                }
-
                 currentBurger.add(ingredientCombo.getValue());
                 updateIngredientCombo();
                 updateUI();
@@ -133,10 +123,7 @@ public class BurgerConstructionTab extends Tab {
 
         replaceBtn.setOnAction(e -> {
             try {
-                currentBurger.replace(
-                        oldIngredientCombo.getValue(),
-                        newIngredientCombo.getValue()
-                );
+                currentBurger.replace( oldIngredientCombo.getValue(), newIngredientCombo.getValue());
                 updateUI();
                 showSuccess("Ingrediente substituído com sucesso!");
             } catch (InvalidIngredientException | InvalidBurgerException ex) {
@@ -148,15 +135,14 @@ public class BurgerConstructionTab extends Tab {
         removeTopBtn.setStyle("-fx-background-color: #FF6347; -fx-text-fill: white;");
 
         removeTopBtn.setOnAction(e -> {
+            if (currentBurger == null) {
+                showAlert("Crie um hambúrguer primeiro!");
+                return;
+            }
             try {
-                if (currentBurger != null) {
-                    currentBurger.remove();
-                    playRemovalAnimation();
-                    updateUI();
-                    showSuccess("Camada do topo removida!");
-                } else {
-                    showAlert("Crie um hambúrguer primeiro!");
-                }
+                currentBurger.remove();
+                updateUI();
+                showSuccess("Camada do topo removida!");
             } catch (InvalidBurgerException ex) {
                 showAlert(ex.getMessage());
             }
@@ -168,16 +154,15 @@ public class BurgerConstructionTab extends Tab {
         removeIndexBtn.setStyle("-fx-background-color: #FF4500; -fx-text-fill: white;");
 
         removeIndexBtn.setOnAction(e -> {
+            if (currentBurger == null) {
+                showAlert("Crie um hambúrguer primeiro!");
+                return;
+            }
             try {
-                if (currentBurger != null) {
-                    int index = indexSpinner.getValue();
-                    currentBurger.remove(index);
-                    playRemovalAnimation(index);
-                    updateUI();
-                    showSuccess("Camada " + index + " removida!");
-                } else {
-                    showAlert("Crie um hambúrguer primeiro!");
-                }
+                int index = indexSpinner.getValue();
+                currentBurger.remove(index);
+                updateUI();
+                showSuccess("Camada " + index + " removida!");
             } catch (InvalidBurgerException | IndexOutOfBoundsException ex) {
                 showAlert(ex.getMessage());
             }
@@ -201,7 +186,6 @@ public class BurgerConstructionTab extends Tab {
                 }
 
                 int count = currentBurger.removeAll(toRemove);
-                playMultiRemovalAnimation(toRemove);
                 updateUI();
                 showSuccess("Removidas " + count + " camadas de " + toRemove + "!");
 
@@ -210,9 +194,6 @@ public class BurgerConstructionTab extends Tab {
             }
         });
 
-        // Adiciona ao layout
-
-        // Adiciona ao layout
         panel.addRow(0, createBtn, addBtn, ingredientCombo);
         panel.addRow(1, addMultipleBtn);
         panel.addRow(2, replaceBtn, oldIngredientCombo, newIngredientCombo);
@@ -244,57 +225,33 @@ public class BurgerConstructionTab extends Tab {
         ));
     }
 
-    private void playMultiRemovalAnimation(Ingredient ingredient) {
-//        List<Node> toRemove = burgerVisualization.getChildren().stream()
-//                .filter(node -> {
-//                    ImageView iv = (ImageView) node;
-//                    return iv.getImage().getUrl().contains(ingredient.name().toLowerCase());
-//                })
-//                .collect(Collectors.toList());
-//
-//        ParallelTransition pt = new ParallelTransition();
-//        toRemove.forEach(node -> {
-//            FadeTransition ft = new FadeTransition(Duration.millis(300), node);
-//            ft.setToValue(0);
-//            pt.getChildren().add(ft);
-//            burgerVisualization.getChildren().remove(node);
-//        });
-//        pt.play();
-    }
-
     private void openMultiIngredientDialog() {
         if (currentBurger == null) {
             showAlert("Crie um hambúrguer primeiro!");
             return;
         }
 
-        // Cria diálogo de seleção múltipla
         Dialog<List<Ingredient>> dialog = new Dialog<>();
         dialog.setTitle("Adicionar Múltiplos Ingredientes");
 
-        // Configuração do diálogo
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         ListView<Ingredient> ingredientList = new ListView<>();
         ingredientList.getItems().addAll(Ingredient.values());
         ingredientList.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 
-        dialog.getDialogPane().setContent(new VBox(10,
-                new Label("Selecione os ingredientes (ordem = topo → base):"),
-                ingredientList
+        dialog.getDialogPane().setContent(
+            new VBox(10, new Label("Selecione os ingredientes:"),
+            ingredientList
         ));
 
-        // Conversão do resultado
         dialog.setResultConverter(buttonType -> {
             if (buttonType == ButtonType.OK) {
-                return new ArrayList<>(
-                        ingredientList.getSelectionModel().getSelectedItems()
-                );
+                return new ArrayList<>(ingredientList.getSelectionModel().getSelectedItems());
             }
             return null;
         });
 
-        // Processamento
         Optional<List<Ingredient>> result = dialog.showAndWait();
         result.ifPresent(ingredients -> {
             try {
@@ -328,36 +285,7 @@ public class BurgerConstructionTab extends Tab {
     }
 
     private String getIngredientImagePath(Ingredient ingredient) {
-        System.out.println("ingredients/" + ingredient.name().toLowerCase() + ".png");
         return "ingredients/" + ingredient.name().toLowerCase() + ".png";
-    }
-
-    private void playRemovalAnimation() {
-        if (burgerVisualization.getChildren().size() > 0) {
-            Node topLayer = burgerVisualization.getChildren().get(
-                    burgerVisualization.getChildren().size() - 1
-            );
-
-            FadeTransition ft = new FadeTransition(Duration.millis(300), topLayer);
-            ft.setFromValue(1.0);
-            ft.setToValue(0.0);
-            ft.setOnFinished(event -> burgerVisualization.getChildren().remove(topLayer));
-            ft.play();
-        }
-    }
-
-    private void playRemovalAnimation(int index) {
-        if (!burgerVisualization.getChildren().isEmpty() &&
-                index <= burgerVisualization.getChildren().size()) {
-
-            Node layerToRemove = burgerVisualization.getChildren().get(index - 1);
-
-            ScaleTransition st = new ScaleTransition(Duration.millis(200), layerToRemove);
-            st.setToX(0);
-            st.setToY(0);
-            st.setOnFinished(event -> burgerVisualization.getChildren().remove(layerToRemove));
-            st.play();
-        }
     }
 
     private void updateUI() {
