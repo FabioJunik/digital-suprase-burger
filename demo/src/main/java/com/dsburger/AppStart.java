@@ -15,7 +15,6 @@ public class AppStart extends Application {
     public void start(Stage primaryStage) {
         TabPane tabPane = new TabPane();
 
-        // Abas do sistema
         tabPane.getTabs().addAll(
             new BurgerConstructionTab(),
             new BeverageManagementTab(10),
@@ -24,7 +23,7 @@ public class AppStart extends Application {
 
         Scene scene = new Scene(tabPane, 900, 600);
 
-        // scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
+        scene.getStylesheets().add(getClass().getResource("/styles.css").toExternalForm());
         primaryStage.setScene(scene);
         primaryStage.setTitle("Digital Surprise Burger - Dashboard");
         primaryStage.show();
