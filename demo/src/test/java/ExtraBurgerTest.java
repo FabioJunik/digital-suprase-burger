@@ -16,7 +16,7 @@ public class ExtraBurgerTest {
 
     assertEquals(3, items.size());
     assertEquals(Ingredient.BREAD, items.get(0));
-    assertEquals(Ingredient.EGG, items.get(1));
+    assertEquals(Ingredient.MEAT, items.get(1));
     assertEquals(Ingredient.BREAD, items.get(2));
   }
 
@@ -40,7 +40,7 @@ public class ExtraBurgerTest {
 
     assertEquals(
             burger.getItems(),
-            List.of(Ingredient.BREAD, Ingredient.CHEESE, Ingredient.CHEESE, Ingredient.TOMATO, Ingredient.TOMATO, Ingredient.EGG,  Ingredient.TOMATO, Ingredient.TOMATO, Ingredient.CHEESE, Ingredient.CHEESE, Ingredient.BREAD));
+            List.of(Ingredient.BREAD, Ingredient.CHEESE, Ingredient.CHEESE, Ingredient.TOMATO, Ingredient.TOMATO, Ingredient.MEAT,  Ingredient.TOMATO, Ingredient.TOMATO, Ingredient.CHEESE, Ingredient.CHEESE, Ingredient.BREAD));
     assertTrue(burger.isBurgerOK());
   }
 

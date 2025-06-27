@@ -58,7 +58,7 @@ public class BeverageManagementTab extends Tab {
         ComboBox<String> flavorCombo = new ComboBox<>();
         flavorCombo.getItems().addAll("Laranja", "Limão");
         flavorCombo.setDisable(true);
-        CheckBox dietCheckBox = new CheckBox("Diet?");
+        CheckBox dietCheckBox = new CheckBox("Sem açúcar?");
         dietCheckBox.setDisable(true);
 
         typeCombo.valueProperty().addListener((obs, old, newType) -> {

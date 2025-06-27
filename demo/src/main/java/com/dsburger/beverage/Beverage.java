@@ -2,7 +2,7 @@ package com.dsburger.beverage;
 
 public abstract class Beverage {
   protected String name;
-  protected int volume; // em centilitros (cl)
+  protected int volume;
 
   public Beverage(String name, int volume) {
     this.name = name;

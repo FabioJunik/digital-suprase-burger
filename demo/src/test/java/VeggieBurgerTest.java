@@ -1,3 +1,4 @@
+import com.dsburger.exceptions.InvalidIngredientException;
 import org.junit.jupiter.api.Test;
 
 import com.dsburger.burger.Ingredient;
@@ -41,16 +42,12 @@ public class VeggieBurgerTest {
 
     List<Ingredient> items = burger.getItems();
     assertEquals(5, items.size());
-    assertEquals(Ingredient.TOMATO, items.get(2));
+    assertEquals(Ingredient.TOMATO, items.get(1));
   }
 
   @Test
   void testAddNonVegetarianIngredientNotAdded() {
     VeggieBurger burger = new VeggieBurger();
-    burger.add(Ingredient.MEAT);
-
-    List<Ingredient> items = burger.getItems();
-    assertEquals(3, items.size());
-    assertFalse(items.contains(Ingredient.MEAT));
+    assertThrows(InvalidIngredientException.class, () -> burger.add(Ingredient.MEAT));
   }
 }

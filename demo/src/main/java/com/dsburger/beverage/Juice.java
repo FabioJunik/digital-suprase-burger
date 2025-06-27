@@ -1,7 +1,7 @@
 package com.dsburger.beverage;
 
 public class Juice extends Beverage {
-  private static int juiceCount = 0; // Contador para a sequência Laranja-Laranja-Limão
+  private static int juiceCount = 0;
   private String flavor; // "Laranja" ou "Limão"
 
   public Juice() {

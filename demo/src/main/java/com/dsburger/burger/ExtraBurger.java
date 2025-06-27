@@ -5,7 +5,7 @@ import java.util.List;
 public class ExtraBurger extends Burger {
 
   public ExtraBurger() {
-    super(List.of(Ingredient.EGG));
+    super(List.of(Ingredient.MEAT));
   }
 
   @Override
