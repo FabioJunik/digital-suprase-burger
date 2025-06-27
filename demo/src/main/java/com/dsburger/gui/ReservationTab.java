@@ -9,6 +9,8 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
+import java.util.Optional;
+
 public class ReservationTab extends Tab {
     private final Board board;
     private GridPane gridVisualization;
@@ -101,13 +103,18 @@ public class ReservationTab extends Tab {
             }
         });
 
+        Button clearAllButton = new Button("Limpar Todas as Reservas");
+        clearAllButton.setStyle("-fx-background-color: #ff7675; -fx-text-fill: white;");
+        clearAllButton.setOnAction(e -> confirmAndClearAll());
+
         panel.getChildren().addAll(
                 new Label("Nome do Cliente:"), clientNameField,
                 new Label("Número de Pessoas:"), peopleSpinner,
                 addButton,
                 new Label("Cancelar Reserva:"),
                 cancelCodeField,
-                cancelButton
+                cancelButton,
+                clearAllButton
         );
         return panel;
     }
@@ -118,6 +125,20 @@ public class ReservationTab extends Tab {
         root.setCenter(createBoardVisualization());
         root.setRight(controlPanel);
         setContent(root);
+    }
+
+    private void confirmAndClearAll() {
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.setTitle("Confirmar Limpeza");
+        confirmation.setHeaderText("Tem certeza que deseja remover TODAS as reservas?");
+        confirmation.setContentText("Esta ação não pode ser desfeita.");
+
+        Optional<ButtonType> result = confirmation.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            board.clearAllReservations();
+            updateVisualization();
+            showSuccess("Todas as reservas foram removidas.");
+        }
     }
 
     private void showAlert(String message) {

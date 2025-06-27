@@ -93,4 +93,36 @@ public class BoardTest {
     Reservation second = board.addReservation(21);
     assertNull(second);
   }
+
+  @Test
+  public void testClearAllReservations() {
+    Board board = new Board(15, 10);
+
+    // Adiciona várias reservas
+    board.addReservation(4);
+    board.addReservation(2);
+    board.addReservation(6);
+
+    // Verifica que há reservas
+    assertFalse(board.getReservations().isEmpty());
+
+    // Limpa todas
+    board.clearAllReservations();
+
+    assertTrue(board.getReservations().isEmpty());
+
+    for (int row = 0; row < board.getLength(); row++) {
+      for (int col = 0; col < board.getWidth(); col++) {
+        assertFalse(board.isTableOccupied(row, col));
+      }
+    }
+  }
+
+  @Test
+  public void testClearEmptyBoard() {
+    Board board = new Board(15, 10);
+
+    assertDoesNotThrow(board::clearAllReservations);
+    assertTrue(board.getReservations().isEmpty());
+  }
 }

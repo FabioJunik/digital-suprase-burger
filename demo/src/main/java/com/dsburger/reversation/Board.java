@@ -176,4 +176,15 @@ public class Board {
     return null;
   }
 
+  public void clearAllReservations() {
+    for (int row = 0; row < length; row++) {
+      for (int col = 0; col < width; col++) {
+        tableMap[row][col] = false;
+      }
+    }
+
+    reservations.clear();
+
+    reservationCounter = 1;
+  }
 }
