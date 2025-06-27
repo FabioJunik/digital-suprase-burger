@@ -70,22 +70,24 @@ public class Board {
     }
   }
 
-  public void cancelReservation(String code) {
-    Reservation toRemove = null;
-    // Encontra a reserva
+  public boolean cancelReservation(String code) {
+    Reservation toCancel = null;
     for (Reservation res : reservations) {
       if (res.getCode().equals(code)) {
-        toRemove = res;
+        toCancel = res;
         break;
       }
     }
 
-    if (toRemove != null) {
-      // Libera o espaço no tableMap (implementação simplificada)
-      freeReservationSpace(toRemove);
-      reservations.remove(toRemove);
+    if (toCancel == null) {
+      return false;
     }
+
+    freeReservationSpace(toCancel);
+    reservations.remove(toCancel);
+    return true;
   }
+
 
   public List<Reservation> getReservations() {
     return new ArrayList<>(reservations);
@@ -119,8 +121,22 @@ public class Board {
   }
 
   private void freeReservationSpace(Reservation reservation) {
-    for (Point p : reservation.getPositions()) {
-      tableMap[p.x][p.y] = false;
+    for (Point position : reservation.getPositions()) {
+      if (tableMap[position.x][position.y]) {
+        // Verifica se nenhuma outra reserva está usando esta posição
+        boolean usedByOther = false;
+        for (Reservation otherRes : reservations) {
+          if (otherRes != reservation &&
+                  otherRes.getPositions().contains(position)) {
+            usedByOther = true;
+            break;
+          }
+        }
+
+        if (!usedByOther) {
+          tableMap[position.x][position.y] = false;
+        }
+      }
     }
   }
 
@@ -159,4 +175,5 @@ public class Board {
 
     return null;
   }
+
 }

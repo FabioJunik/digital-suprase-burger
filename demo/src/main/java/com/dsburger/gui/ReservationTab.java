@@ -80,10 +80,34 @@ public class ReservationTab extends Tab {
             }
         });
 
+        TextField cancelCodeField = new TextField();
+        cancelCodeField.setPromptText("Código da reserva");
+
+        Button cancelButton = new Button("Cancelar Reserva");
+        cancelButton.setStyle("-fx-background-color: #ff6b6b; -fx-text-fill: white;");
+        cancelButton.setOnAction(e -> {
+            String code = cancelCodeField.getText().trim();
+            if (code.isEmpty()) {
+                showAlert("Digite o código da reserva");
+                return;
+            }
+
+            if (board.cancelReservation(code)) {
+                updateVisualization();
+                showSuccess("Reserva " + code + " cancelada com sucesso!");
+                cancelCodeField.clear();
+            } else {
+                showAlert("Reserva não encontrada com código: " + code);
+            }
+        });
+
         panel.getChildren().addAll(
                 new Label("Nome do Cliente:"), clientNameField,
                 new Label("Número de Pessoas:"), peopleSpinner,
-                addButton
+                addButton,
+                new Label("Cancelar Reserva:"),
+                cancelCodeField,
+                cancelButton
         );
         return panel;
     }
