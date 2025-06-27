@@ -47,7 +47,6 @@ public class BurgerTest {
     Burger burger = new BigBurger(List.of(Ingredient.MEAT));
 
     burger.add(Ingredient.TOMATO);
-
     assertDoesNotThrow(() -> burger.remove(2));
   }
 

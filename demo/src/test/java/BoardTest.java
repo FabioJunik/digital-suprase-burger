@@ -5,6 +5,8 @@ import com.dsburger.reversation.Board;
 import com.dsburger.reversation.Reservation;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.awt.*;
 import java.util.List;
 
 public class BoardTest {
@@ -50,13 +52,38 @@ public class BoardTest {
 
   @Test
   public void testCancelReservation() {
-    Board board = new Board(10, 10);
-    Reservation r = board.addReservation(2); // R01
-    assertNotNull(r);
-    board.cancelReservation(r.getCode());
+    Board board = new Board(15, 10);
+    Reservation res = board.addReservation(4); // 2 mesas
 
-    List<Reservation> reservations = board.getReservations();
-    assertEquals(0, reservations.size());
+    assertNotNull(res);
+    assertFalse(board.getReservations().isEmpty());
+    assertTrue(board.cancelReservation(res.getCode()));
+    assertTrue(board.getReservations().isEmpty());
+
+    for (Point pos : res.getPositions()) {
+      assertFalse(board.isTableOccupied(pos.x, pos.y));
+    }
+  }
+
+  @Test
+  public void testCancelNonexistentReservation() {
+    Board board = new Board(15, 10);
+    assertFalse(board.cancelReservation("R99"));
+  }
+
+  @Test
+  public void testCancelDoesNotAffectOtherReservations() {
+    Board board = new Board(15, 10);
+
+    Reservation res1 = board.addReservation(4);
+    Reservation res2 = board.addReservation(2);
+
+    board.cancelReservation(res1.getCode());
+
+    assertTrue(board.getReservations().contains(res2));
+    for (Point pos : res2.getPositions()) {
+      assertTrue(board.isTableOccupied(pos.x, pos.y));
+    }
   }
 
   @Test
