@@ -38,15 +38,22 @@ public class ReservationTab extends Tab {
                 cell.setPrefSize(30, 30);
 
                 Rectangle bg = new Rectangle(30, 30);
-                bg.setFill(board.isTableOccupied(row, col) ? Color.RED : Color.LIGHTGREEN);
 
-                // Adiciona rótulo se for mesa reservada
-                if (board.isTableOccupied(row, col)) {
+                if (board.isMainTable(row, col)) {
+                    bg.setFill(Color.RED);    // Mesa principal
+                } else if (board.isWalkway(row, col)) {
+                    bg.setFill(Color.LIGHTBLUE); // Espaço de circulação
+                } else {
+                    bg.setFill(Color.LIGHTGREEN); // Disponível
+                }
+
+                cell.getChildren().add(bg);
+
+                // Mostra código da reserva nas mesas principais
+                if (board.isMainTable(row, col)) {
                     Label label = new Label(board.getReservationCode(row, col));
                     label.setTextFill(Color.WHITE);
-                    cell.getChildren().addAll(bg, label);
-                } else {
-                    cell.getChildren().add(bg);
+                    cell.getChildren().add(label);
                 }
 
                 grid.add(cell, col, row);

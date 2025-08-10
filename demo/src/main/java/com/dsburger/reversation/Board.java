@@ -100,21 +100,38 @@ public class Board {
   private List<Point> reserveSpace(int row, int startCol, int tablesNeeded) {
     List<Point> occupied = new ArrayList<>();
 
-    // Reserva as mesas principais
+    // 1. Reserva as mesas principais (horizontal)
     for (int col = startCol; col < startCol + tablesNeeded; col++) {
       tableMap[row][col] = true;
-
       occupied.add(new Point(row, col));
     }
 
-    // Reserva espaço para circulação (lados)
-    if (startCol > 0) {
-      tableMap[row][startCol - 1] = true;
-      occupied.add(new Point(row, startCol - 1));
+    // 2. Reserva espaços de circulação em TODOS os lados
+    int left = startCol - 1;
+    int right = startCol + tablesNeeded;
+    int top = row - 1;
+    int bottom = row + 1;
+
+    // Laterais (esquerda e direita)
+    if (left >= 0) {
+      tableMap[row][left] = true;
+      occupied.add(new Point(row, left));
     }
-    if (startCol + tablesNeeded < width) {
-      tableMap[row][startCol + tablesNeeded] = true;
-      occupied.add(new Point(row, startCol + tablesNeeded));
+    if (right < width) {
+      tableMap[row][right] = true;
+      occupied.add(new Point(row, right));
+    }
+
+    // Acima e abaixo (incluindo diagonais)
+    for (int col = Math.max(0, left); col <= Math.min(width - 1, right); col++) {
+      if (top >= 0 && !tableMap[top][col]) {
+        tableMap[top][col] = true;
+        occupied.add(new Point(top, col));
+      }
+      if (bottom < length && !tableMap[bottom][col]) {
+        tableMap[bottom][col] = true;
+        occupied.add(new Point(bottom, col));
+      }
     }
 
     return occupied;
@@ -141,22 +158,23 @@ public class Board {
   }
 
   private boolean isSpaceAvailable(int row, int startCol, int tablesNeeded) {
-    // Verifica mesas contíguas livres
-    for (int col = startCol; col < startCol + tablesNeeded; col++) {
-      if (tableMap[row][col]) {
+    int left = startCol - 1;
+    int right = startCol + tablesNeeded;
+
+    // Verifica mesas principais e área de circulação
+    for (int col = Math.max(0, left); col <= Math.min(width - 1, right); col++) {
+      // Linha atual
+      if (col >= startCol && col < startCol + tablesNeeded && tableMap[row][col]) {
         return false;
       }
+
+      // Linha acima
+      if (row > 0 && tableMap[row-1][col]) return false;
+
+      // Linha abaixo
+      if (row < length - 1 && tableMap[row+1][col]) return false;
     }
 
-    // Verifica espaço para circulação (1 posição ao redor)
-    for (int c = startCol - 1; c <= startCol + tablesNeeded; c++) {
-      if (c >= 0 && c < width) {
-        // Verifica linha acima
-        if (row > 0 && tableMap[row - 1][c]) return false;
-        // Verifica linha abaixo
-        if (row < length - 1 && tableMap[row + 1][c]) return false;
-      }
-    }
     return true;
   }
 
@@ -186,5 +204,24 @@ public class Board {
     reservations.clear();
 
     reservationCounter = 1;
+  }
+
+  public boolean isMainTable(int row, int col) {
+    for (Reservation res : reservations) {
+      Point firstTable = res.getPositions().get(0);
+      int tables = (int) Math.ceil(res.getPeople() / 2.0);
+
+      // Verifica se é uma mesa principal (não é circulação)
+      if (row == firstTable.x &&
+              col >= firstTable.y &&
+              col < firstTable.y + tables) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public boolean isWalkway(int row, int col) {
+    return tableMap[row][col] && !isMainTable(row, col);
   }
 }
